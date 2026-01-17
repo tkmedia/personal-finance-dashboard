@@ -1,0 +1,83 @@
+## Typography Summary
+The ClickRight brand relies on a combination of modern sans-serif fonts to maintain a tech-forward, professional, and clean aesthetic that reflects AI-powered business automation. It is divided into two specific use cases:
+
+
+1. Headings
+
+Font: Poppins
+
+Weights to Use: Medium, SemiBold, and Bold
+
+Purpose: Use this for primary titles, section headers, hero text, and high-level callouts to convey authority and innovation. The geometric shapes of Poppins reflect the precision of automation technology.
+
+2. Body Text
+
+Font: Open Sans
+
+Weights to Use: Regular and SemiBold
+
+Purpose: Use this for all standard interface text, descriptions, pricing details, and functional labels to ensure maximum legibility across both LTR and RTL layouts.
+
+3. Hebrew Text
+
+Font: Heebo or Assistant
+
+Weights to Use: Regular, Medium, and Bold
+
+Purpose: Use for Hebrew-language interfaces and content. These fonts are optimized for RTL reading and pair well with the Latin typography choices.
+
+
+## Color Palette
+The ClickRight brand uses a sophisticated dark-mode-first palette that conveys professionalism, technology, and trust.
+
+Primary Background: #0A0E1A (Deep Navy) - Use for main backgrounds and dark sections.
+
+Secondary Background: #111827 (Midnight Blue) - Use for cards, modals, and secondary surfaces.
+
+Primary Accent: #3B82F6 (Electric Blue) - Use for CTAs, buttons, links, and interactive elements.
+
+Secondary Accent: #60A5FA (Sky Blue) - Use for hover states and secondary highlights.
+
+Primary Text: #FFFFFF (White) - Use for headings and primary text on dark backgrounds.
+
+Secondary Text: #9CA3AF (Soft Gray) - Use for descriptions, labels, and supporting text.
+
+Border Color: #1F2937 (Charcoal) - Use for dividers, borders, and input field outlines.
+
+Success State: #10B981 (Green) - Use for success messages and positive indicators.
+
+Warning State: #F59E0B (Amber) - Use for warnings and attention-required states.
+
+Primary Gradient: linear-gradient(135deg, #3B82F6 0%, #1D4ED8 100%) - Use sparingly for hero sections and premium buttons.
+
+
+## UI & App Design Requirements
+When you're creating any kind of UI or app components, these guidelines mandate the following "must-dos":
+
+Maintain Visual Balance: Use the horizontal logo version (text next to the icon) for standard website headers, app navigation bars, and documents. Use the vertical version for space-constrained areas like app icons or social profiles.
+
+Color Contrast & Accessibility: All text and logo elements must have sufficient contrast against the background. Maintain a minimum contrast ratio of 4.5:1 for body text and 3:1 for large text.
+
+Dark Mode First: The ClickRight brand identity is built around a dark aesthetic. Always design for dark mode as the primary experience. When light mode is required, use #F9FAFB as background with #111827 text.
+
+Button Styling: Primary buttons use Electric Blue (#3B82F6) background with white text and 8px border-radius. Secondary buttons are transparent with a 1px Electric Blue border. Hover states darken primary by 10% (#2563EB).
+
+Spacing System: Use an 8px base grid for all spacing. Standard padding values are 16px (small), 24px (medium), 32px (large), and 48px (section). Card border-radius should be 12px. Maximum content width is 1280px.
+
+RTL Support: When designing for Hebrew content, mirror all layouts including navigation and directional elements. Ensure text alignment is right-aligned and use the Hebrew font stack as primary.
+
+Iconography: Use outlined icons with 1.5px stroke weight. Icon color should match adjacent text color. Recommended libraries are Lucide, Heroicons, or Phosphor. Standard icon size is 24px.
+
+Animation & Motion: Use subtle, purposeful animations with 200-300ms duration. Preferred easing is cubic-bezier(0.4, 0, 0.2, 1). Apply fade and slide transitions for page elements.
+
+
+## Logo Usage
+The ClickRight logo represents precision, technology, and forward momentum.
+
+Logo Versions: Use the white logo on dark backgrounds (#0A0E1A or darker). Use the dark navy logo on light backgrounds. Use the icon-only version for favicons and app icons.
+
+Clear Space: Maintain minimum clear space around the logo equal to the height of the "C" in ClickRight on all sides.
+
+Minimum Size: Digital minimum is 100px width for horizontal logo. Icon-only minimum is 32px × 32px.
+
+Logo Don'ts: Do not stretch or distort the logo. Do not change logo colors outside the approved palette. Do not add shadows, outlines, or effects. Do not place on busy or low-contrast backgrounds.

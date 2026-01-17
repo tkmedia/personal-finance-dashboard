@@ -1,0 +1,833 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Personal Finance Dashboard</title>
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;700&family=Open+Sans:ital,wght@0,300..800;1,300..800&family=Poppins:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&display=swap"
+        rel="stylesheet">
+
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        navy: {
+                            900: '#0A0E1A', // Deep Navy (Background)
+                            800: '#111827', // Midnight Blue (Cards)
+                        },
+                        blue: {
+                            500: '#3B82F6', // Electric Blue (Primary Accent)
+                            400: '#60A5FA', // Sky Blue (Secondary Accent)
+                            600: '#2563EB', // Hover state
+                        },
+                        gray: {
+                            400: '#9CA3AF', // Soft Gray (Secondary Text)
+                            700: '#374151', // Charcol (Borders - approx match)
+                            800: '#1F2937', // Charcoal specific from guidelines
+                        },
+                        green: {
+                            500: '#10B981', // Success
+                        },
+                        amber: {
+                            500: '#F59E0B', // Warning
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Open Sans', 'sans-serif'],
+                        heading: ['Poppins', 'sans-serif'],
+                        hebrew: ['Heebo', 'sans-serif'],
+                    },
+                    borderRadius: {
+                        'xl': '12px',
+                    },
+                    boxShadow: {
+                        'glass': '0 4px 30px rgba(0, 0, 0, 0.1)',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #0A0E1A;
+            color: #FFFFFF;
+        }
+
+        [dir="rtl"] .font-heading,
+        [dir="rtl"] .font-sans {
+            font-family: 'Heebo', sans-serif !important;
+        }
+
+        .glass-card {
+            background: rgba(17, 24, 39, 0.7);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        /* Animation Classes */
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .animate-fade-in {
+            animation: fadeIn 0.4s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+        }
+
+        /* Chat Animations */
+        @keyframes slideInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .chat-open {
+            display: flex !important;
+            animation: slideInUp 0.3s ease-out forwards;
+        }
+
+        .typing-dot {
+            animation: typing 1.4s infinite ease-in-out both;
+        }
+
+        .typing-dot:nth-child(1) {
+            animation-delay: -0.32s;
+        }
+
+        .typing-dot:nth-child(2) {
+            animation-delay: -0.16s;
+        }
+
+        @keyframes typing {
+
+            0%,
+            80%,
+            100% {
+                transform: scale(0);
+            }
+
+            40% {
+                transform: scale(1);
+            }
+        }
+
+        /* Scrollbar for chat */
+        .chat-scroll::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .chat-scroll::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        .chat-scroll::-webkit-scrollbar-thumb {
+            background: rgba(59, 130, 246, 0.5);
+            border-radius: 3px;
+        }
+    </style>
+</head>
+
+<body class="antialiased min-h-screen font-sans p-4 md:p-8">
+    <div class="max-w-7xl mx-auto">
+        <header class="mb-8 flex items-center justify-between animate-fade-in">
+            <div class="flex items-center gap-4">
+                <!-- Logo -->
+                <img src="CLICKRIGHT-LOGO-W-01.svg" alt="ClickRight Logo" class="h-10 w-auto">
+                <div class="h-6 w-px bg-gray-800 mx-2"></div>
+                <h1 class="font-heading text-xl font-medium tracking-tight text-gray-400" id="header-title">Personal
+                    Finance</h1>
+            </div>
+            <div class="flex items-center gap-4">
+                <button onclick="toggleLanguage()"
+                    class="text-sm font-semibold text-gray-300 hover:text-white transition-colors border border-gray-700 rounded-lg px-3 py-1.5"
+                    id="lang-toggle">
+                    🇮🇱 HE
+                </button>
+                <span class="text-gray-400 text-sm font-semibold hidden md:block" id="welcome-msg">Welcome back,
+                    User</span>
+                <div
+                    class="h-10 w-10 rounded-full bg-navy-800 border border-gray-800 flex items-center justify-center text-blue-500 font-heading font-bold">
+                    U
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Grid Layout -->
+        <main class="grid grid-cols-1 md:grid-cols-12 gap-6">
+            <!-- Summary Cards (Top Row) -->
+            <div class="md:col-span-12 grid grid-cols-1 md:grid-cols-3 gap-6 mb-2" id="summary-section">
+                <!-- Injected via JS -->
+            </div>
+
+            <!-- Charts Section (Middle) -->
+            <div class="md:col-span-8 glass-card rounded-xl p-6 animate-fade-in" style="animation-delay: 100ms;">
+                <h2 class="font-heading text-lg font-semibold mb-6" id="trend-title">Spend Trends</h2>
+                <div class="relative h-64 md:h-80">
+                    <canvas id="trendChart"></canvas>
+                </div>
+            </div>
+
+            <div class="md:col-span-4 glass-card rounded-xl p-6 animate-fade-in" style="animation-delay: 200ms;">
+                <h2 class="font-heading text-lg font-semibold mb-6" id="expense-title">Expenses Breakdown</h2>
+                <div class="relative h-48 md:h-64 flex items-center justify-center">
+                    <canvas id="expenseDoughnutChart"></canvas>
+                </div>
+            </div>
+
+            <!-- Subscriptions & Recent (Bottom) -->
+            <div class="md:col-span-12 glass-card rounded-xl p-6 animate-fade-in" style="animation-delay: 300ms;">
+                <div class="flex items-center justify-between mb-6">
+                    <h2 class="font-heading text-lg font-semibold" id="subs-title">Recurring Subscriptions</h2>
+                    <button class="text-sm text-blue-500 hover:text-blue-400 font-semibold transition-colors"
+                        id="manage-btn">Manage
+                        All</button>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="text-gray-400 text-sm border-b border-gray-800" id="table-header">
+                                <th class="py-3 pl-2 font-semibold">Service</th>
+                                <th class="py-3 font-semibold">Billing Date</th>
+                                <th class="py-3 font-semibold">Plan</th>
+                                <th class="py-3 pr-2 text-right font-semibold">Amount</th>
+                            </tr>
+                        </thead>
+                        <tbody id="subscription-list" class="text-sm">
+                            <!-- Injected via JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+
+        <!-- AI Chat Components -->
+
+        <!-- Floating Action Button -->
+        <button onclick="toggleChat()"
+            class="fixed bottom-6 right-6 h-14 w-14 bg-blue-500 hover:bg-blue-600 text-white rounded-full shadow-lg flex items-center justify-center transition-transform hover:scale-105 z-50 focus:outline-none focus:ring-2 focus:ring-blue-400 focus:ring-offset-2 focus:ring-offset-[#0A0E1A]">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24"
+                stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                    d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z" />
+            </svg>
+        </button>
+
+        <!-- Chat Window -->
+        <div id="chat-window"
+            class="fixed bottom-24 right-6 w-80 md:w-96 h-[500px] glass-card rounded-xl flex-col hidden z-50 shadow-2xl border border-gray-700/50 overflow-hidden">
+
+            <!-- Header -->
+            <div class="p-4 border-b border-gray-700/50 flex justify-between items-center bg-navy-900/50">
+                <div class="flex items-center gap-2">
+                    <div class="h-2 w-2 rounded-full bg-green-500 animate-pulse"></div>
+                    <h3 class="font-heading font-semibold text-sm">Financial Assistant</h3>
+                </div>
+                <div class="flex items-center gap-2">
+                    <button onclick="toggleSettings()" class="text-gray-400 hover:text-white transition-colors"
+                        title="Settings">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24"
+                            stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                        </svg>
+                    </button>
+                    <button onclick="toggleChat()" class="text-gray-400 hover:text-white transition-colors">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24"
+                            stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M6 18L18 6M6 6l12 12" />
+                        </svg>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Settings Panel (Hidden by default) -->
+            <div id="chat-settings"
+                class="hidden absolute inset-0 bg-navy-900/95 z-10 p-6 flex flex-col justify-center animate-fade-in">
+                <h4 class="font-heading font-semibold text-lg mb-4 text-center">Setup AI</h4>
+                <p class="text-xs text-gray-400 mb-4 text-center">Enter your Google Gemini API Key to enable the chat
+                    assistant. It is stored locally in your browser.</p>
+                <input type="password" id="api-key-input" placeholder="AIza..."
+                    class="w-full bg-navy-800 border border-gray-700 rounded-lg px-4 py-3 text-sm text-white mb-4 focus:outline-none focus:border-blue-500 transition-colors">
+                <div class="mb-4">
+                    <label class="block text-xs text-gray-400 mb-1 ml-1">AI Model</label>
+                    <select id="model-select"
+                        class="w-full bg-navy-800 border border-gray-700 rounded-lg px-4 py-3 text-sm text-white focus:outline-none focus:border-blue-500 transition-colors appearance-none">
+                        <option value="gemini-flash-latest">Gemini Flash (Latest)</option>
+                        <option value="gemini-pro-latest">Gemini Pro (Latest)</option>
+                        <option value="gemini-3-flash-preview">Gemini 3 Flash (Preview)</option>
+                    </select>
+                </div>
+                <div class="flex gap-2 mb-2">
+                    <button onclick="saveApiKey()"
+                        class="flex-1 bg-blue-500 hover:bg-blue-600 text-white font-semibold py-2 rounded-lg text-sm transition-colors">Save</button>
+                    <button onclick="toggleSettings()"
+                        class="flex-1 bg-gray-800 hover:bg-gray-700 text-gray-300 font-semibold py-2 rounded-lg text-sm transition-colors">Cancel</button>
+                </div>
+                <button onclick="removeApiKey()"
+                    class="w-full bg-red-500/10 hover:bg-red-500/20 text-red-500 border border-red-500/50 font-semibold py-2 rounded-lg text-sm transition-colors">Deactivate
+                    / Remove Key</button>
+                <div id="settings-status" class="text-xs text-center mt-3 h-4"></div>
+            </div>
+
+            <!-- Messages Area -->
+            <div id="chat-messages" class="flex-1 overflow-y-auto p-4 space-y-4 chat-scroll bg-navy-900/30">
+                <!-- Welcome Message -->
+                <div class="flex items-start gap-3">
+                    <div
+                        class="h-8 w-8 rounded-full bg-blue-500/20 flex items-center justify-center text-blue-500 text-xs font-bold border border-blue-500/30 flex-shrink-0">
+                        AI
+                    </div>
+                    <div
+                        class="bg-gray-800/80 rounded-2xl rounded-tl-none px-4 py-2 text-sm text-gray-300 shadow-sm border border-gray-700/50">
+                        Hello! I'm your financial assistant. Ask me anything about your dashboard data.
+                    </div>
+                </div>
+            </div>
+
+            <!-- Input Area -->
+            <div class="p-3 bg-navy-900/50 border-t border-gray-700/50">
+                <div class="relative">
+                    <input type="text" id="chat-input" placeholder="Ask about your spending..."
+                        class="w-full bg-navy-800 border-none rounded-full pl-4 pr-10 py-3 text-sm text-white placeholder-gray-500 focus:ring-1 focus:ring-blue-500/50 focus:bg-navy-800 transition-all"
+                        onkeypress="handleEnter(event)">
+                    <button onclick="sendMessage()"
+                        class="absolute right-2 top-1.5 h-8 w-8 bg-blue-500 hover:bg-blue-600 rounded-full flex items-center justify-center text-white transition-all shadow-md">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 transform rotate-90" fill="none"
+                            viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8" />
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // --- Translations ---
+        const translations = {
+            en: {
+                headerTitle: "Personal Finance",
+                welcome: "Welcome back, User",
+                monthlyIncome: "Monthly Income",
+                totalExpenses: "Total Expenses",
+                netSavings: "Net Savings",
+                spendTrends: "Spend Trends",
+                expensesBreakdown: "Expenses Breakdown",
+                recurringSubs: "Recurring Subscriptions",
+                manageAll: "Manage All",
+                service: "Service",
+                billingDate: "Billing Date",
+                plan: "Plan",
+                amount: "Amount",
+                fromLastMonth: "+2.5% from last month",
+                chartExpenses: "Expenses",
+                chartIncome: "Income",
+                months: ['Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
+                categories: {
+                    rent: "Rent",
+                    groceries: "Groceries",
+                    dining: "Dining",
+                    transport: "Transport",
+                    utilities: "Utilities"
+                },
+                plans: {
+                    premium: "Premium",
+                    individual: "Individual",
+                    plus: "Plus",
+                    monthly: "Monthly"
+                }
+
+            },
+            he: {
+                headerTitle: "ניהול פיננסי אישי",
+                welcome: "ברוך הבא, משתמש",
+                monthlyIncome: "הכנסה חודשית",
+                totalExpenses: "סך הוצאות",
+                netSavings: "חיסכון נטו",
+                spendTrends: "מגמות הוצאה",
+                expensesBreakdown: "פילוח הוצאות",
+                recurringSubs: "מנויים חודשיים",
+                manageAll: "ניהול הכל",
+                service: "שירות",
+                billingDate: "תאריך חיוב",
+                plan: "תוכנית",
+                amount: "סכום",
+                fromLastMonth: "+2.5% מהחודש שעבר",
+                chartExpenses: "הוצאות",
+                chartIncome: "הכנסה",
+                months: ['יולי', 'אוג', 'ספט', 'אוק', 'נוב', 'דצמ'],
+                categories: {
+                    rent: "שכירות",
+                    groceries: "מצרכים",
+                    dining: "מסעדות",
+                    transport: "תחבורה",
+                    utilities: "חשבונות"
+                },
+                plans: {
+                    premium: "פרימיום",
+                    individual: "אישי",
+                    plus: "פלוס",
+                    monthly: "חודשי"
+                }
+            }
+        };
+
+        let currentLang = 'en';
+
+        // --- Test Data ---
+        const data = {
+            income: 5000,
+            subscriptions: [
+                { name: 'Netflix', amount: 15, date: '12th', planKey: 'premium' },
+                { name: 'Spotify', amount: 10, date: '15th', planKey: 'individual' },
+                { name: 'ChatGPT', amount: 20, date: '25th', planKey: 'plus' },
+                { name: 'Gym', amount: 50, date: '1st', planKey: 'monthly' }
+            ],
+            expenses: {
+                rent: 1800,
+                groceries: 400,
+                dining: 300,
+                transport: 150,
+                utilities: 120
+            }
+        };
+
+        // --- Logic & Rendering ---
+
+        // 1. Calculate Totals
+        const totalSubscriptions = data.subscriptions.reduce((sum, sub) => sum + sub.amount, 0);
+        const totalExpensesCategories = Object.values(data.expenses).reduce((sum, val) => sum + val, 0);
+        const totalExpenses = totalExpensesCategories + totalSubscriptions;
+        const netSavings = data.income - totalExpenses;
+
+        // Chart instances
+        let doughnutChart = null;
+        let barChart = null;
+
+        function renderDashboard() {
+            const t = translations[currentLang];
+            const isRTL = currentLang === 'he';
+
+            // Update Direction and Font
+            document.documentElement.dir = isRTL ? 'rtl' : 'ltr';
+            document.documentElement.lang = currentLang;
+
+            // Update Static Text
+            document.getElementById('header-title').textContent = t.headerTitle;
+            document.getElementById('welcome-msg').textContent = t.welcome;
+            document.getElementById('trend-title').textContent = t.spendTrends;
+            document.getElementById('expense-title').textContent = t.expensesBreakdown;
+            document.getElementById('subs-title').textContent = t.recurringSubs;
+            document.getElementById('manage-btn').textContent = t.manageAll;
+            document.getElementById('lang-toggle').textContent = isRTL ? '🇺🇸 EN' : '🇮🇱 HE';
+
+            // Update Table Header with Correct Alignment classes for RTL
+            const thClass = isRTL ? 'text-right' : 'text-left';
+            const amountThClass = isRTL ? 'text-left' : 'text-right'; // Amount is always on the end
+
+            document.getElementById('table-header').innerHTML = `
+                <th class="py-3 px-2 font-semibold ${thClass}">${t.service}</th>
+                <th class="py-3 font-semibold ${thClass}">${t.billingDate}</th>
+                <th class="py-3 font-semibold ${thClass}">${t.plan}</th>
+                <th class="py-3 px-2 font-semibold ${amountThClass}">${t.amount}</th>
+            `;
+
+
+            // 2. Render Summary Cards
+            const summaryContainer = document.getElementById('summary-section');
+            summaryContainer.innerHTML = ''; // Clear existing
+            const summaryData = [
+                { title: t.monthlyIncome, amount: data.income, color: 'text-white', iconColor: 'bg-blue-500/10 text-blue-500' },
+                { title: t.totalExpenses, amount: totalExpenses, color: 'text-white', iconColor: 'bg-amber-500/10 text-amber-500' },
+                { title: t.netSavings, amount: netSavings, color: 'text-green-500', iconColor: 'bg-green-500/10 text-green-500' }
+            ];
+
+            summaryData.forEach((item, index) => {
+                const card = document.createElement('div');
+                card.className = `glass-card rounded-xl p-6 flex flex-col justify-between animate-fade-in`;
+                card.style.animationDelay = `${index * 50}ms`;
+                card.innerHTML = `
+                    <div class="flex items-start justify-between mb-4">
+                        <span class="text-gray-400 font-sans font-semibold text-sm">${item.title}</span>
+                        <div class="h-8 w-8 rounded-lg ${item.iconColor} flex items-center justify-center">
+                            <span class="text-lg font-bold">$</span>
+                        </div>
+                    </div>
+                    <div>
+                        <h3 class="font-heading text-3xl font-bold ${item.color}">$${item.amount.toLocaleString()}</h3>
+                        <p class="text-xs text-gray-400 mt-1">${t.fromLastMonth}</p>
+                    </div>
+                `;
+                summaryContainer.appendChild(card);
+            });
+
+            // 3. Render Charts (Destroy old ones first)
+            if (doughnutChart) doughnutChart.destroy();
+            if (barChart) barChart.destroy();
+
+            // Donut Chart - Expenses
+            const ctxDoughnut = document.getElementById('expenseDoughnutChart').getContext('2d');
+            const expenseLabels = Object.keys(data.expenses).map(k => t.categories[k]);
+            const expenseValues = Object.values(data.expenses);
+
+            doughnutChart = new Chart(ctxDoughnut, {
+                type: 'doughnut',
+                data: {
+                    labels: [...expenseLabels, t.recurringSubs],
+                    datasets: [{
+                        data: [...expenseValues, totalSubscriptions],
+                        backgroundColor: [
+                            '#3B82F6', // Blue
+                            '#60A5FA', // Sky
+                            '#F59E0B', // Amber
+                            '#10B981', // Green
+                            '#8B5CF6', // Purple (Extra)
+                            '#EC4899', // Pink (Extra for subs)
+                        ],
+                        borderWidth: 0,
+                        hoverOffset: 4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: isRTL ? 'left' : 'right',
+                            rtl: isRTL,
+                            labels: {
+                                color: '#9CA3AF',
+                                font: { family: isRTL ? 'Heebo' : 'Open Sans', size: 12 },
+                                usePointStyle: true,
+                                boxWidth: 8
+                            }
+                        }
+                    },
+                    cutout: '75%',
+                }
+            });
+
+            // Bar Chart - Trends
+            const ctxBar = document.getElementById('trendChart').getContext('2d');
+            barChart = new Chart(ctxBar, {
+                type: 'bar',
+                data: {
+                    labels: t.months,
+                    datasets: [{
+                        label: t.chartExpenses,
+                        data: [2100, 2400, 2200, 2600, 2500, totalExpenses],
+                        backgroundColor: '#3B82F6',
+                        borderRadius: 4,
+                        barThickness: 20
+                    },
+                    {
+                        label: t.chartIncome,
+                        data: [5000, 5000, 5000, 5200, 5000, 5000],
+                        backgroundColor: '#1F2937',
+                        borderRadius: 4,
+                        barThickness: 20,
+                        hidden: true
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false }
+                    },
+                    scales: {
+                        y: {
+                            position: isRTL ? 'right' : 'left',
+                            grid: { color: '#1F2937', drawBorder: false },
+                            ticks: { color: '#9CA3AF', font: { family: isRTL ? 'Heebo' : 'Open Sans' } }
+                        },
+                        x: {
+                            reverse: isRTL,
+                            grid: { display: false },
+                            ticks: { color: '#9CA3AF', font: { family: isRTL ? 'Heebo' : 'Open Sans' } }
+                        }
+                    }
+                }
+            });
+
+            // 4. Render Subscription List
+            const subList = document.getElementById('subscription-list');
+            subList.innerHTML = '';
+
+            // Re-render rows with correct classes for RTL
+            const tdClass = isRTL ? 'text-right' : 'text-left';
+            const priceClass = isRTL ? 'text-left' : 'text-right';
+
+            data.subscriptions.forEach(sub => {
+                const row = document.createElement('tr');
+                row.className = 'border-b border-gray-800 last:border-0 hover:bg-white/5 transition-colors';
+                row.innerHTML = `
+                    <td class="py-4 px-2 font-heading font-medium text-white flex items-center gap-3">
+                        <div class="h-8 w-8 rounded-full bg-gray-800 flex items-center justify-center text-xs font-bold text-gray-400">
+                            ${sub.name.charAt(0)}
+                        </div>
+                        ${sub.name}
+                    </td>
+                    <td class="py-4 ${tdClass} text-gray-400">${sub.date}</td>
+                    <td class="py-4 ${tdClass} text-gray-400"><span class="bg-gray-800 text-xs px-2 py-1 rounded text-gray-300 border border-gray-700">${t.plans[sub.planKey]}</span></td>
+                    <td class="py-4 px-2 ${priceClass} font-bold text-white">$${sub.amount.toFixed(2)}</td>
+                `;
+                subList.appendChild(row);
+            });
+        }
+
+        function toggleLanguage() {
+            currentLang = currentLang === 'en' ? 'he' : 'en';
+            renderDashboard();
+        }
+
+        // Initial Render
+        renderDashboard();
+
+        // --- AI Chat Logic ---
+
+        function toggleChat() {
+            const chatWindow = document.getElementById('chat-window');
+            if (chatWindow.classList.contains('hidden')) {
+                chatWindow.classList.remove('hidden');
+                chatWindow.classList.add('chat-open');
+                // Focus input
+                setTimeout(() => document.getElementById('chat-input').focus(), 100);
+            } else {
+                chatWindow.classList.add('hidden');
+                chatWindow.classList.remove('chat-open');
+            }
+        }
+
+        function toggleSettings() {
+            const settings = document.getElementById('chat-settings');
+            const apiKeyInput = document.getElementById('api-key-input');
+
+            if (settings.classList.contains('hidden')) {
+                settings.classList.remove('hidden');
+                // Pre-fill if exists
+                const key = localStorage.getItem('gemini_api_key');
+                if (key) apiKeyInput.value = key;
+                apiKeyInput.focus();
+            } else {
+                settings.classList.add('hidden');
+            }
+        }
+
+        function saveApiKey() {
+            const input = document.getElementById('api-key-input');
+            const status = document.getElementById('settings-status');
+            const key = input.value.trim();
+
+            if (key.length > 20) {
+                localStorage.setItem('gemini_api_key', key);
+                status.textContent = 'Key saved securely!';
+                status.className = 'text-green-500 text-xs text-center mt-3 h-4';
+                setTimeout(() => toggleSettings(), 1000);
+            } else {
+                status.textContent = 'Invalid key format';
+                status.className = 'text-red-500 text-xs text-center mt-3 h-4';
+            }
+        }
+
+        function removeApiKey() {
+            localStorage.removeItem('gemini_api_key');
+            document.getElementById('api-key-input').value = '';
+            const status = document.getElementById('settings-status');
+            status.textContent = 'Key removed successfully.';
+            status.className = 'text-gray-400 text-xs text-center mt-3 h-4';
+        }
+
+        function handleEnter(e) {
+            if (e.key === 'Enter') sendMessage();
+        }
+
+        function getDashboardContext() {
+            // Create a clean summary of the data
+            const total_subs = data.subscriptions.reduce((a, b) => a + b.amount, 0);
+            const total_expenses_cats = Object.values(data.expenses).reduce((a, b) => a + b, 0);
+            const total_expenses = total_expenses_cats + total_subs;
+
+            const context = {
+                summary: {
+                    monthly_income: data.income,
+                    total_expenses: total_expenses,
+                    net_savings: data.income - total_expenses,
+                    savings_rate: ((data.income - total_expenses) / data.income * 100).toFixed(1) + '%'
+                },
+                expenses_breakdown: data.expenses,
+                subscriptions_detailed: data.subscriptions.map(s => ({
+                    name: s.name,
+                    cost: s.amount,
+                    billing_day: s.date,
+                    tier: s.planKey
+                }))
+            };
+            return JSON.stringify(context, null, 2);
+        }
+
+        async function sendMessage() {
+            const input = document.getElementById('chat-input');
+            const message = input.value.trim();
+            if (!message) return;
+
+            // Check for API Key
+            const apiKey = localStorage.getItem('gemini_api_key');
+            if (!apiKey) {
+                toggleSettings();
+                document.getElementById('settings-status').textContent = 'Please enter your Gemini API Key first.';
+                document.getElementById('settings-status').className = 'text-amber-500 text-xs text-center mt-3 h-4';
+                return;
+            }
+
+            // 1. Add User Message
+            addMessage(message, 'user');
+            input.value = '';
+
+            // 2. Show Typing Indicator
+            const typingId = addTypingIndicator();
+            const messagesContainer = document.getElementById('chat-messages');
+            messagesContainer.scrollTop = messagesContainer.scrollHeight;
+
+            try {
+                // 3. Call Gemini API
+                const context = getDashboardContext();
+                const systemPrompt = `You are a helpful financial assistant embedded in a personal finance dashboard. 
+Here is the user's current dashboard data in JSON format:
+${context}
+
+Answer the user's questions based on this data. Be concise, friendly, and helpful. 
+If asked about calculations, explain your reasoning briefly.
+Using markdown for bolding key figures is allowed.`;
+
+                const modelName = document.getElementById('model-select') ? document.getElementById('model-select').value : 'gemini-flash-latest';
+                // Adjust URL based on potential model differences or simply use the generic endpoint with the model param
+                // Note: The v1beta API expects "models/{modelName}:generateContent"
+
+                const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${apiKey}`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        contents: [
+                            {
+                                role: "user",
+                                parts: [{ text: systemPrompt + "\n\nUser Question: " + message }]
+                            }
+                        ],
+                        tools: [{
+                            google_search_retrieval: {
+                                dynamic_retrieval_config: {
+                                    mode: "dynamic",
+                                    dynamic_threshold: 0.7
+                                }
+                            }
+                        }],
+                        generationConfig: {
+                            maxOutputTokens: 1000,
+                            temperature: 0.7
+                        }
+                    })
+                });
+
+                const json = await response.json();
+
+                // Remove Typing Indicator
+                document.getElementById(typingId).remove();
+
+                if (json.error) {
+                    addMessage(`Error: ${json.error.message}`, 'ai', true);
+                } else {
+                    const reply = json.candidates[0].content.parts[0].text;
+                    addMessage(reply, 'ai');
+                }
+
+            } catch (error) {
+                document.getElementById(typingId).remove();
+                addMessage(`Network Error: ${error.message}`, 'ai', true);
+            }
+        }
+
+        function addMessage(text, sender, isError = false) {
+            const container = document.getElementById('chat-messages');
+            const div = document.createElement('div');
+            div.className = 'flex items-start gap-3 animate-fade-in';
+
+            const isAI = sender === 'ai';
+            const avatarColor = isAI ? 'bg-blue-500/20 text-blue-500 border-blue-500/30' : 'bg-gray-700 text-gray-300 border-gray-600';
+            const bubbleColor = isAI ? (isError ? 'bg-red-500/10 border-red-500/30 text-red-200' : 'bg-gray-800/80 border-gray-700/50 text-gray-300') : 'bg-blue-600 text-white shadow-lg';
+            const roundedClass = isAI ? 'rounded-tl-none' : 'rounded-tr-none flex-row-reverse';
+            const avatarLabel = isAI ? 'AI' : 'U';
+
+            div.innerHTML = `
+                <div class="h-8 w-8 rounded-full ${avatarColor} flex items-center justify-center text-xs font-bold border flex-shrink-0 ${!isAI ? 'order-2' : ''}">
+                    ${avatarLabel}
+                </div>
+                <div class="${bubbleColor} rounded-2xl ${roundedClass} px-4 py-2 text-sm shadow-sm border max-w-[85%]">
+                    ${text}
+                </div>
+            `;
+
+            // Align user messages to right
+            if (!isAI) div.classList.add('justify-end');
+
+            container.appendChild(div);
+            container.scrollTop = container.scrollHeight;
+        }
+
+        function addTypingIndicator() {
+            const container = document.getElementById('chat-messages');
+            const id = 'typing-' + Date.now();
+            const div = document.createElement('div');
+            div.id = id;
+            div.className = 'flex items-start gap-3 animate-fade-in';
+            div.innerHTML = `
+                <div class="h-8 w-8 rounded-full bg-blue-500/20 flex items-center justify-center text-blue-500 text-xs font-bold border border-blue-500/30 flex-shrink-0">
+                    AI
+                </div>
+                <div class="bg-gray-800/80 rounded-2xl rounded-tl-none px-4 py-3 text-sm shadow-sm border border-gray-700/50 flex gap-1">
+                    <div class="w-1.5 h-1.5 bg-gray-500 rounded-full typing-dot"></div>
+                    <div class="w-1.5 h-1.5 bg-gray-500 rounded-full typing-dot"></div>
+                    <div class="w-1.5 h-1.5 bg-gray-500 rounded-full typing-dot"></div>
+                </div>
+            `;
+            container.appendChild(div);
+            container.scrollTop = container.scrollHeight;
+            return id;
+        }
+    </script>
+</body>
+
+</html>
