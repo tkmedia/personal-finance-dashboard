@@ -573,10 +573,13 @@ function getHistory24h() {
 
 function formatLog(historyItems) {
     return historyItems.map(item => {
-        const role = item.role === 'user' ? '**User**' : '**AI**';
-        const text = item.parts[0].text;
-        return `### ${role}\n${text}`;
-    }).join('\n\n---\n\n');
+        // Requested format: "user: text..." / "ai: text..."
+        const role = item.role === 'user' ? 'user' : 'ai';
+        const text = item.parts[0].text.trim(); // Ensure clean text
+        // If we had timestamps per message, we would add them here.
+        // Currently we only have the list.
+        return `${role}: ${text}`;
+    }).join('\n\n');
 }
 
 function emailChatLog() {
@@ -587,11 +590,7 @@ function emailChatLog() {
         return;
     }
 
-    // For email, Markdown might be messy in plain text body, but better than nothing.
-    // The previous simple format might have been "safer" for mailto body,
-    // but let's stick to one consistent format or strip MD for email if needed.
-    // Let's keep it simple: Raw text is fine, MD adds some structure.
-    const body = encodeURIComponent("Here is the chat transcript:\n\n" + formatLog(history));
+    const body = encodeURIComponent("Chat Log:\n\n" + formatLog(history));
     const subject = encodeURIComponent(`Chat Log - ${new Date().toLocaleDateString()}`);
 
     // Create temporary link to trigger
@@ -607,18 +606,26 @@ function downloadChatLog() {
         return;
     }
 
-    const text = `# Chat Transcript - ${new Date().toLocaleDateString()}\n\n` + formatLog(history);
+    const timestamp = new Date().toLocaleString();
+    const header = `Chat Log - ${timestamp}\n========================================\n\n`;
+    const text = header + formatLog(history);
 
-    // Attempt 3: Data URI
-    // Blobs on file:// often lose their filename. Data URIs sometimes work better.
-    const encodedUri = encodeURI("data:text/markdown;charset=utf-8," + text);
+    // Switch back to Blob for .txt - reliable for content.
+    // Filename issues on file:// are less important than content validity.
+    // On Github Pages (deployment), Blob works perfectly for filenames too.
+    const blob = new Blob([text], { type: 'text/plain;charset=utf-8' });
+    const url = window.URL.createObjectURL(blob);
 
     const a = document.createElement('a');
-    a.href = encodedUri;
-    a.download = `chat_log_${new Date().toISOString().slice(0, 10)}.md`;
+    a.href = url;
+    a.download = `chat_log_${new Date().toISOString().slice(0, 10)}.txt`;
     document.body.appendChild(a);
     a.click();
-    document.body.removeChild(a);
+
+    setTimeout(() => {
+        document.body.removeChild(a);
+        window.URL.revokeObjectURL(url);
+    }, 100);
 }
 
 // --- Config Loading ---
